@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karan Trading Bot</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#061426">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:radial-gradient(circle at top,#0b2a52,#030914 60%);color:#eaf6ff;padding:18px 18px 90px}
+.g{color:#00d4ff}.m{color:#8fb8d8}.c{background:rgba(10,35,66,.85);border:1px solid #155e8a;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 0 20px #003b66}
+input,select{width:100%;padding:15px;margin:8px 0;border-radius:12px;background:#041426;color:#fff;border:1px solid #1b6ea8}
+button{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#0077ff,#00d4ff);color:#fff;font-weight:bold;font-size:16px}
+.buy{color:#00ff9d}.sell{color:#ff4d6d}.wait{color:#ffd166}.h{display:none}
+#splash{position:fixed;inset:0;background:#030914;text-align:center;padding-top:32vh;z-index:9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nav{position:fixed;bottom:0;left:0;right:0;background:#041426;border-top:1px solid #155e8a;display:flex;justify-content:space-around;padding:12px;font-size:12px;text-align:center}
+.bar{height:8px;background:#123;border-radius:9px}.fill{height:8px;background:#00d4ff;border-radius:9px}
+</style></head><body>
+<div id="splash" onclick="hide()"><div style="font-size:64px">🤖</div>
+<h1>KARAN <span class="g">TRADING BOT</span></h1><p class="m">AI MARKET ENGINE • v2.0</p><p class="g">Tap to continue</p></div>
+
+<div id="login" class="h"><h1>System Login</h1><div class="c">
+<input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password">
+<input id="b" type="number" value="1000" placeholder="Demo balance">
+<input id="r" type="number" value="1" placeholder="Risk %">
+<button onclick="doLogin()">ACCESS TERMINAL</button></div></div>
+
+<div id="home" class="h">
+<h2>🤖 KARAN <span class="g">● LIVE</span></h2><p class="m" id="hello"></p>
+<div class="grid"><div class="c"><p class="m">BALANCE</p><h2 id="bal"></h2></div>
+<div class="c"><p class="m">RISK / TRADE</p><h2 id="risk"></h2></div></div>
+<div class="c"><label class="m">MODE</label>
+<select id="mode"><option value="signal">📡 Signals Only</option><option value="auto">🤖 Auto Trade (Demo)</option></select>
+<button id="btn" onclick="toggle()">▶ START ENGINE</button><p class="m" id="st">Status: Standby</p></div>
+<h3>📊 Live Scanner</h3><div id="out"><div class="c">Engine standby</div></div>
+<div class="c"><h3>📓 Journal</h3><p id="j">Wins: 0 • Losses: 0</p>
+<div class="grid"><button onclick="log(1)">WIN</button><button onclick="log(0)">LOSS</button></div></div>
+<div class="c"><h3>⚙️ Cloud MT5</h3>
+<input id="mid" placeholder="MetaApi Account ID"><input id="mtok" type="password" placeholder="MetaApi Token">
+<button onclick="saveCloud()">SAVE CONNECTION</button><p class="m" id="cloud">Not connected</p></div>
+</div>
+<div class="nav"><span>🏠<br>Home</span><span>📊<br>Scanner</span><span>🤖<br>Auto</span><span>📓<br>Journal</span><span>⚙️<br>Settings</span></div>
+<script>
+var run=false,w=0,l=0,timer;
+var pairs=[["XAU/USD","PAXGUSDT",2],["EUR/USD","EURUSDT",5],["GBP/USD","GBPUSDT",5]];
+function e(i){return document.getElementById(i)}
+function hide(){e("splash").style.display="none";localStorage.kp?enter():e("login").classList.remove("h")}
+setTimeout(hide,2500);
+function doLogin(){if(!e("u").value||!e("p").value)return alert("Enter login");
+localStorage.kp=e("u").value;localStorage.bal=e("b").value;localStorage.risk=e("r").value;enter()}
+function enter(){e("login").classList.add("h");e("home").classList.remove("h");
+e("hello").innerText="Operator: "+localStorage.kp;e("bal").innerText="$"+localStorage.bal;
+e("risk").innerText=localStorage.risk+"%";
+if(localStorage.mid){e("mid").value=localStorage.mid;e("cloud").innerText="Saved • Demo connection ready"}}
+function saveCloud(){localStorage.mid=e("mid").value;localStorage.mtok=e("mtok").value;
+e("cloud").innerText=e("mid").value?"Saved • Demo connection ready":"Not connected"}
+function log(x){x?w++:l++;e("j").innerText="Wins: "+w+" • Losses: "+l}
+function ema(a,p){var k=2/(p+1),v=a[0];for(var i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a){var g=0,d=0;for(var i=a.length-14;i<a.length;i++){var x=a[i]-a[i-1];x>0?g+=x:d-=x}return d?100-100/(1+g/d):100}
+async function data(s,i){var j=await(await fetch("https://api.binance.com/api/v3/klines?symbol="+s+"&interval="+i+"&limit=100")).json();
+return j.map(k=>parseFloat(k[4]))}
+async function scan(){var html="";
+for(var n=0;n<pairs.length;n++){try{
+var m=await data(pairs[n][1],"15m"),h=await data(pairs[n][1],"1h");
+var p=m.at(-1),R=rsi(m),bull=0,bear=0;
+ema(h,20)>ema(h,50)?bull+=2:bear+=2;ema(m,20)>ema(m,50)?bull+=2:bear+=2;
+p>ema(m,20)?bull+=2:bear+=2;ema(m,12)>ema(m,26)?bull+=2:bear+=2;
+R>52&&R<72?bull+=2:R<48&&R>28?bear+=2:0;
+var score=Math.max(bull,bear),dir="WAIT",cls="wait";
+if(bull>=8)dir="BUY",cls="buy";if(bear>=8)dir="SELL",cls="sell";
+var atr=0;for(var i=m.length-14;i<m.length;i++)atr+=Math.abs(m[i]-m[i-1]);atr/=14;
+var sl=dir=="BUY"?p-15*atr:p+15*atr,tp=dir=="BUY"?p+30*atr:p-30*atr,d=pairs[n][2];
+var act=dir=="WAIT"?"No trade • conditions weak":e("mode").value=="auto"?(localStorage.mid?"Sending to demo MT5...":"Auto queued • connect cloud MT5"):"Place manually in MT5";
+html+='<div class="c"><h3>'+pairs[n][0]+' <span class="'+cls+'" style="float:right">'+dir+' '+score+'/10</span></h3><div class="bar"><div class="fill" style="width:'+(score*10)+'%"></div></div><p>Price '+p.toFixed(d)+' • RSI '+R.toFixed(1)+'</p>'+(dir!="WAIT"?'<p>Entry '+p.toFixed(d)+'<br>SL '+sl.toFixed(d)+'<br>TP '+tp.toFixed(d)+'</p>':'')+'<p class="m">'+act+'</p></div>';
+}catch(x){html+='<div class="c">'+pairs[n][0]+' feed unavailable</div>'}
+e("out").innerHTML=html}
+e("st").innerText="Scanning live market • "+new Date().toLocaleTimeString()}
+function toggle(){run=!run;e("btn").innerText=run?"■ STOP ENGINE":"▶ START ENGINE";
+if(run){scan();timer=setInterval(scan,60000)}else{clearInterval(timer);e("st").innerText="Status: Standby"}}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
