@@ -3,26 +3,22 @@
 <title>Karan Trading Bot</title><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#061426">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:radial-gradient(circle at top,#0b2a52,#030914 60%);color:#eaf6ff;padding:18px 18px 90px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:radial-gradient(circle at top,#0b2a52,#030914 60%);color:#eaf6ff;padding:18px 18px 95px}
 .g{color:#00d4ff}.m{color:#8fb8d8}.c{background:rgba(10,35,66,.85);border:1px solid #155e8a;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 0 20px #003b66}
 input,select{width:100%;padding:15px;margin:8px 0;border-radius:12px;background:#041426;color:#fff;border:1px solid #1b6ea8}
 button{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#0077ff,#00d4ff);color:#fff;font-weight:bold;font-size:16px}
-.buy{color:#00ff9d}.sell{color:#ff4d6d}.wait{color:#ffd166}.h{display:none}
-#splash{position:fixed;inset:0;background:#030914;text-align:center;padding-top:32vh;z-index:9}
+.buy{color:#00ff9d}.sell{color:#ff4d6d}.wait{color:#ffd166}.h{display:none!important}
+#splash{position:fixed;inset:0;background:#030914;text-align:center;padding-top:32vh;z-index:99}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#041426;border-top:1px solid #155e8a;display:flex;justify-content:space-around;padding:12px;font-size:12px;text-align:center;z-index:8}
-.nav span{cursor:pointer;padding:4px 8px}.nav span:active{color:#00d4ff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#041426;border-top:1px solid #155e8a;display:flex;justify-content:space-around;padding:10px 4px;font-size:12px;text-align:center;z-index:98}
+.nav span{cursor:pointer;padding:6px 8px;border-radius:10px;color:#8fb8d8}
+.nav span.active{color:#00d4ff;background:#0b2a52}
 .bar{height:8px;background:#123;border-radius:9px}.fill{height:8px;background:#00d4ff;border-radius:9px}
+.page{display:none}.page.active{display:block}
 </style></head><body>
-<div id="splash" onclick="hide()"><div style="font-size:64px">🤖</div>
-<h1>KARAN <span class="g">TRADING BOT</span></h1><p class="m">AI MARKET ENGINE • v2.1</p><p class="g">Tap to continue</p></div>
-<script>
-function hide(){var s=document.getElementById("splash");if(s)s.style.display="none";
-try{if(localStorage.kp){document.getElementById("home").classList.remove("h");if(window.enter)enter()}
-else document.getElementById("login").classList.remove("h")}
-catch(e){document.getElementById("login").classList.remove("h")}}
-setTimeout(hide,2500);
-</script>
+
+<div id="splash" onclick="hideSplash()"><div style="font-size:64px">🤖</div>
+<h1>KARAN <span class="g">TRADING BOT</span></h1><p class="m">AI MARKET ENGINE • v2.2</p><p class="g">Tap to continue</p></div>
 
 <div id="login" class="h"><h1>System Login</h1><div class="c">
 <input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password">
@@ -30,37 +26,128 @@ setTimeout(hide,2500);
 <input id="r" type="number" value="1" placeholder="Risk %">
 <button onclick="doLogin()">ACCESS TERMINAL</button></div></div>
 
-<div id="home" class="h">
+<div id="app" class="h">
+
+<section id="page-home" class="page active">
 <h2>🤖 KARAN <span class="g">● LIVE</span></h2><p class="m" id="hello"></p>
 <div class="grid"><div class="c"><p class="m">BALANCE</p><h2 id="bal"></h2></div>
 <div class="c"><p class="m">RISK / TRADE</p><h2 id="risk"></h2></div></div>
-<div class="c" id="autoSec"><label class="m">MODE</label>
+<div class="c"><h3>Engine Status</h3><p class="m" id="homeStatus">Standby</p>
+<button onclick="showPage('auto')">OPEN AUTOMATION</button></div>
+<div class="c"><h3>Latest Signal</h3><p id="latest">No scan yet</p>
+<button onclick="showPage('scanner')">OPEN SCANNER</button></div>
+</section>
+
+<section id="page-scanner" class="page">
+<h2>📊 Live Scanner</h2>
+<button onclick="scan()">SCAN NOW</button>
+<p class="m" id="scanStatus">Ready</p>
+<div id="out"><div class="c">No scan yet</div></div>
+</section>
+
+<section id="page-auto" class="page">
+<h2>🤖 Automation</h2>
+<div class="c"><label class="m">MODE</label>
 <select id="mode"><option value="signal">📡 Signals Only</option><option value="auto">🤖 Auto Trade (Demo)</option></select>
-<button id="btn" onclick="toggle()">▶ START ENGINE</button><p class="m" id="st">Status: Standby</p></div>
-<h3 id="scanSec">📊 Live Scanner</h3><div id="out"><div class="c">Engine standby</div></div>
-<div class="c" id="journalSec"><h3>📓 Journal</h3><p id="j">Wins: 0 • Losses: 0</p>
-<div class="grid"><button onclick="log(1)">WIN</button><button onclick="log(0)">LOSS</button></div></div>
-<div class="c" id="setSec"><h3>⚙️ Cloud MT5</h3>
-<input id="mid" placeholder="MetaApi Account ID"><input id="mtok" type="password" placeholder="MetaApi Token">
-<button onclick="saveCloud()">SAVE CONNECTION</button><p class="m" id="cloud">Not connected</p></div>
+<button id="btn" onclick="toggle()">▶ START ENGINE</button>
+<p class="m" id="st">Status: Standby</p>
+<p class="m">Engine scans XAU/USD, EUR/USD and GBP/USD every 60 seconds.</p></div>
+</section>
+
+<section id="page-journal" class="page">
+<h2>📓 Journal</h2>
+<div class="c"><p id="j">Wins: 0 • Losses: 0</p>
+<div class="grid"><button onclick="logTrade(1)">WIN</button><button onclick="logTrade(0)">LOSS</button></div></div>
+</section>
+
+<section id="page-settings" class="page">
+<h2>⚙️ Settings</h2>
+<div class="c"><h3>Cloud MT5</h3>
+<input id="mid" placeholder="MetaApi Account ID">
+<input id="mtok" type="password" placeholder="MetaApi Token">
+<button onclick="saveCloud()">SAVE CONNECTION</button>
+<p class="m" id="cloud">Not connected</p></div>
+<div class="c"><button onclick="logout()">LOGOUT</button></div>
+</section>
+
 </div>
 
-<div class="nav">
-<span onclick="go('home')">🏠<br>Home</span>
-<span onclick="go('scanSec')">📊<br>Scanner</span>
-<span onclick="go('autoSec')">🤖<br>Auto</span>
-<span onclick="go('journalSec')">📓<br>Journal</span>
-<span onclick="go('setSec')">⚙️<br>Settings</span>
+<div id="nav" class="nav h">
+<span id="nav-home" class="active" onclick="showPage('home')">🏠<br>Home</span>
+<span id="nav-scanner" onclick="showPage('scanner')">📊<br>Scanner</span>
+<span id="nav-auto" onclick="showPage('auto')">🤖<br>Auto</span>
+<span id="nav-journal" onclick="showPage('journal')">📓<br>Journal</span>
+<span id="nav-settings" onclick="showPage('settings')">⚙️<br>Settings</span>
 </div>
+
 <script>
-var run=false,w=0,l=0,timer;
+var run=false,wins=0,losses=0,timer=null;
 var pairs=[["XAU/USD","PAXGUSDT",2],["EUR/USD","EURUSDT",5],["GBP/USD","GBPUSDT",5]];
-function e(i){return document.getElementById(i)}
-function go(i){e(i).scrollIntoView({behavior:"smooth"})}
-function doLogin(){if(!e("u").value||!e("p").value)return alert("Enter login");
-localStorage.kp=e("u").value;localStorage.bal=e("b").value;localStorage.risk=e("r").value;enter()}
-function enter(){e("login").classList.add("h");e("home").classList.remove("h");
-e("hello").innerText="Operator: "+localStorage.kp;e("bal").innerText="$"+localStorage.bal;
-e("risk").innerText=localStorage.risk+"%";
-if(localStorage.mid){e("mid").value=localStorage.mid;e("cloud").innerText="Saved • Demo connection ready"}}
-function saveCloud(){local
+function e(id){return document.getElementById(id)}
+function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(x){}}
+function hideSplash(){e("splash").style.display="none";get("kp")?enter():e("login").classList.remove("h")}
+setTimeout(hideSplash,2500);
+function doLogin(){if(!e("u").value||!e("p").value){alert("Enter username and password");return}
+set("kp",e("u").value);set("bal",e("b").value||1000);set("risk",e("r").value||1);enter()}
+function enter(){e("login").classList.add("h");e("app").classList.remove("h");e("nav").classList.remove("h");
+e("hello").innerText="Operator: "+(get("kp")||"Trader");
+e("bal").innerText="$"+(get("bal")||1000);e("risk").innerText=(get("risk")||1)+"%";
+if(get("mid")){e("mid").value=get("mid");e("cloud").innerText="Saved • Demo connection ready"}
+showPage("home")}
+function logout(){try{localStorage.removeItem("kp")}catch(x){}
+e("app").classList.add("h");e("nav").classList.add("h");e("login").classList.remove("h")}
+function showPage(name){
+var pages=document.querySelectorAll(".page");
+for(var i=0;i<pages.length;i++)pages[i].classList.remove("active");
+e("page-"+name).classList.add("active");
+var navs=document.querySelectorAll(".nav span");
+for(var j=0;j<navs.length;j++)navs[j].classList.remove("active");
+e("nav-"+name).classList.add("active");
+window.scrollTo(0,0)}
+function saveCloud(){set("mid",e("mid").value);set("mtok",e("mtok").value);
+e("cloud").innerText=e("mid").value?"Saved • Demo connection ready":"Not connected"}
+function logTrade(x){x?wins++:losses++;e("j").innerText="Wins: "+wins+" • Losses: "+losses}
+function ema(a,p){var k=2/(p+1),v=a[0];for(var i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a){var g=0,d=0;for(var i=a.length-14;i<a.length;i++){var x=a[i]-a[i-1];x>0?g+=x:d-=x}return d?100-100/(1+g/d):100}
+async function getData(symbol,interval){
+var res=await fetch("https://api.binance.com/api/v3/klines?symbol="+symbol+"&interval="+interval+"&limit=100");
+var json=await res.json();return json.map(function(k){return parseFloat(k[4])})}
+async function scan(){
+e("scanStatus").innerText="Scanning live market...";
+e("st").innerText="Status: Scanning...";e("homeStatus").innerText="Scanning live market...";
+var html="",latest="";
+for(var n=0;n<pairs.length;n++){
+try{
+var m=await getData(pairs[n][1],"15m");
+var h=await getData(pairs[n][1],"1h");
+var p=m[m.length-1],R=rsi(m),bull=0,bear=0;
+ema(h,20)>ema(h,50)?bull+=2:bear+=2;
+ema(m,20)>ema(m,50)?bull+=2:bear+=2;
+p>ema(m,20)?bull+=2:bear+=2;
+ema(m,12)>ema(m,26)?bull+=2:bear+=2;
+if(R>52&&R<72)bull+=2;else if(R<48&&R>28)bear+=2;
+var score=Math.max(bull,bear),dir="WAIT",cls="wait";
+if(bull>=8){dir="BUY";cls="buy"}else if(bear>=8){dir="SELL";cls="sell"}
+var atr=0;for(var i=m.length-14;i<m.length;i++)atr+=Math.abs(m[i]-m[i-1]);atr/=14;
+var sl=dir=="BUY"?p-15*atr:p+15*atr;
+var tp=dir=="BUY"?p+30*atr:p-30*atr;
+var d=pairs[n][2];
+var act=dir=="WAIT"?"No trade • conditions weak":e("mode").value=="auto"?(get("mid")?"Sending to demo MT5...":"Auto queued • connect cloud MT5"):"Place manually in MT5";
+html+='<div class="c"><h3>'+pairs[n][0]+' <span class="'+cls+'" style="float:right">'+dir+' '+score+'/10</span></h3><div class="bar"><div class="fill" style="width:'+(score*10)+'%"></div></div><p>Price '+p.toFixed(d)+' • RSI '+R.toFixed(1)+'</p>'+(dir!="WAIT"?'<p>Entry '+p.toFixed(d)+'<br>SL '+sl.toFixed(d)+'<br>TP '+tp.toFixed(d)+'</p>':'')+'<p class="m">'+act+'</p></div>';
+if(!latest||dir!="WAIT")latest=pairs[n][0]+" • "+dir+" • "+score+"/10";
+}catch(x){html+='<div class="c">'+pairs[n][0]+' feed unavailable</div>'}
+e("out").innerHTML=html;
+}
+var time=new Date().toLocaleTimeString();
+e("scanStatus").innerText="Last scan: "+time;
+e("st").innerText=run?"Status: Running • Last scan "+time:"Status: Standby";
+e("homeStatus").innerText=run?"Running • Last scan "+time:"Standby";
+e("latest").innerText=latest||"No signal";
+}
+function toggle(){run=!run;
+e("btn").innerText=run?"■ STOP ENGINE":"▶ START ENGINE";
+if(run){scan();timer=setInterval(scan,60000)}
+else{clearInterval(timer);e("st").innerText="Status: Standby";e("homeStatus").innerText="Standby"}}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+</script></body></html>
