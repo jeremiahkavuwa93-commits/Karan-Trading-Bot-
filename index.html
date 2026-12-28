@@ -9,37 +9,43 @@ input,select{width:100%;padding:15px;margin:8px 0;border-radius:12px;background:
 button{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#0077ff,#00d4ff);color:#fff;font-weight:bold;font-size:16px}
 .buy{color:#00ff9d}.sell{color:#ff4d6d}.wait{color:#ffd166}.h{display:none}
 #splash{position:fixed;inset:0;background:#030914;text-align:center;padding-top:32vh;z-index:9}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nav{position:fixed;bottom:0;left:0;right:0;background:#041426;border-top:1px solid #155e8a;display:flex;justify-content:space-around;padding:12px;font-size:12px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#041426;border-top:1px solid #155e8a;display:flex;justify-content:space-around;padding:12px;font-size:12px;text-align:center;z-index:8}
+.nav span{cursor:pointer;padding:4px 8px}.nav span:active{color:#00d4ff}
 .bar{height:8px;background:#123;border-radius:9px}.fill{height:8px;background:#00d4ff;border-radius:9px}
 </style></head><body>
 <div id="splash" onclick="hide()"><div style="font-size:64px">🤖</div>
-<h1>KARAN <span class="g">TRADING BOT</span></h1><p class="m">AI MARKET ENGINE • v2.0</p><p class="g">Tap to continue</p></div>
-
+<h1>KARAN <span class="g">TRADING BOT</span></h1><p class="m">AI MARKET ENGINE • v2.1</p><p class="g">Tap to continue</p></div>
 <div id="login" class="h"><h1>System Login</h1><div class="c">
 <input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password">
-<input id="b" type="number" value="1000" placeholder="Demo balance">
-<input id="r" type="number" value="1" placeholder="Risk %">
+<input id="b" type="number" value="1000"><input id="r" type="number" value="1">
 <button onclick="doLogin()">ACCESS TERMINAL</button></div></div>
-
 <div id="home" class="h">
 <h2>🤖 KARAN <span class="g">● LIVE</span></h2><p class="m" id="hello"></p>
 <div class="grid"><div class="c"><p class="m">BALANCE</p><h2 id="bal"></h2></div>
 <div class="c"><p class="m">RISK / TRADE</p><h2 id="risk"></h2></div></div>
-<div class="c"><label class="m">MODE</label>
+<div class="c" id="autoSec"><label class="m">MODE</label>
 <select id="mode"><option value="signal">📡 Signals Only</option><option value="auto">🤖 Auto Trade (Demo)</option></select>
 <button id="btn" onclick="toggle()">▶ START ENGINE</button><p class="m" id="st">Status: Standby</p></div>
-<h3>📊 Live Scanner</h3><div id="out"><div class="c">Engine standby</div></div>
-<div class="c"><h3>📓 Journal</h3><p id="j">Wins: 0 • Losses: 0</p>
+<h3 id="scanSec">📊 Live Scanner</h3><div id="out"><div class="c">Engine standby</div></div>
+<div class="c" id="journalSec"><h3>📓 Journal</h3><p id="j">Wins: 0 • Losses: 0</p>
 <div class="grid"><button onclick="log(1)">WIN</button><button onclick="log(0)">LOSS</button></div></div>
-<div class="c"><h3>⚙️ Cloud MT5</h3>
+<div class="c" id="setSec"><h3>⚙️ Cloud MT5</h3>
 <input id="mid" placeholder="MetaApi Account ID"><input id="mtok" type="password" placeholder="MetaApi Token">
 <button onclick="saveCloud()">SAVE CONNECTION</button><p class="m" id="cloud">Not connected</p></div>
 </div>
-<div class="nav"><span>🏠<br>Home</span><span>📊<br>Scanner</span><span>🤖<br>Auto</span><span>📓<br>Journal</span><span>⚙️<br>Settings</span></div>
+<div class="nav">
+<span onclick="go('home')">🏠<br>Home</span>
+<span onclick="go('scanSec')">📊<br>Scanner</span>
+<span onclick="go('autoSec')">🤖<br>Auto</span>
+<span onclick="go('journalSec')">📓<br>Journal</span>
+<span onclick="go('setSec')">⚙️<br>Settings</span>
+</div>
 <script>
 var run=false,w=0,l=0,timer;
 var pairs=[["XAU/USD","PAXGUSDT",2],["EUR/USD","EURUSDT",5],["GBP/USD","GBPUSDT",5]];
 function e(i){return document.getElementById(i)}
+function go(i){e(i).scrollIntoView({behavior:"smooth"})}
 function hide(){e("splash").style.display="none";localStorage.kp?enter():e("login").classList.remove("h")}
 setTimeout(hide,2500);
 function doLogin(){if(!e("u").value||!e("p").value)return alert("Enter login");
